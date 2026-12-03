@@ -135,7 +135,6 @@ extension MainViewModel {
     return { [weak self] submitData in
       guard let self else { return .failure }
       
-      debugPrint("handleSubmit: Submit data: \(submitData)")
       self.logCallback("[CONFIG] handleSubmit")
 
       do {

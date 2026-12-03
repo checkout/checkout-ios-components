@@ -23,6 +23,15 @@ enum CheckoutComponent: String, CaseIterable {
   case tamara = "Tamara"
   case ideal = "iDEAL"
   case knet = "KNET"
+  case eps = "EPS"
+  case alma = "Alma"
+  case benefit = "Benefit"
+  case vipps = "Vipps"
+  case mobilePay = "MobilePay"
+  case multibanco = "Multibanco"
+  case p24 = "Przelewy24"
+  case qpay = "QPay"
+  case stablecoin = "Stablecoin"
   case stcPay = "STC Pay"
 #if canImport(CheckoutKlarnaSDK)
   case klarna = "Klarna"
@@ -56,6 +65,24 @@ enum CheckoutComponent: String, CaseIterable {
       return "ideal"
     case .knet:
       return "knet"
+    case .eps:
+      return "eps"
+    case .alma:
+      return "alma"
+    case .benefit:
+      return "benefit"
+    case .vipps:
+      return "vipps"
+    case .mobilePay:
+      return "mobilepay"
+    case .multibanco:
+      return "multibanco"
+    case .p24:
+      return "p24"
+    case .qpay:
+      return "qpay"
+    case .stablecoin:
+      return "stablecoin"
     case .stcPay:
       return "stc_pay"
 #if canImport(CheckoutKlarnaSDK)
@@ -89,6 +116,7 @@ extension MainView {
         sdkOptionsView
         environmentView
         #if INTERNAL_SAMPLE_APP
+        apmPresetView
         merchantKeyPresetView
         #endif
         HStack {
@@ -149,6 +177,24 @@ extension MainView {
             .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.idealPaymentMethodOption.rawValue)
           Toggle("KNET", isOn: $viewModel.isKnetSelected)
             .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.knetPaymentMethodOption.rawValue)
+          Toggle("EPS", isOn: $viewModel.isEpsSelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.epsPaymentMethodOption.rawValue)
+          Toggle("Alma", isOn: $viewModel.isAlmaSelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.almaPaymentMethodOption.rawValue)
+          Toggle("Benefit", isOn: $viewModel.isBenefitSelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.benefitPaymentMethodOption.rawValue)
+          Toggle("Vipps", isOn: $viewModel.isVippsSelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.vippsPaymentMethodOption.rawValue)
+          Toggle("MobilePay", isOn: $viewModel.isMobilePaySelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.mobilePayPaymentMethodOption.rawValue)
+          Toggle("Multibanco", isOn: $viewModel.isMultibancoSelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.multibancoPaymentMethodOption.rawValue)
+          Toggle("Przelewy24", isOn: $viewModel.isP24Selected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.p24PaymentMethodOption.rawValue)
+          Toggle("QPay", isOn: $viewModel.isQPaySelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.qpayPaymentMethodOption.rawValue)
+          Toggle("Stablecoin", isOn: $viewModel.isStablecoinSelected)
+            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.stablecoinPaymentMethodOption.rawValue)
           Toggle("STC Pay", isOn: $viewModel.isSTCPaySelected)
             .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.stcPayPaymentMethodOption.rawValue)
           Toggle("Klarna", isOn: $viewModel.isKlarnaSelected)

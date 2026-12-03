@@ -1,12 +1,12 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
-let releaseVersion = "3.0.0"
+let releaseVersion = "3.1.0"
 let githubRepo = "checkout/checkout-ios-components"
 
-let sdkChecksum = "0c39e8a0f96c105ad5347543c87e5bebbbf55cf18fc2d3ea783907061f24a68e"
-let paymentMethodsChecksum = "10ec965eca6a528ec17a241bb164a63a78e68119e94719744733c8987184ffa7"
-let klarnaChecksum = "130ebbd7f4b2cbed43322db6097e9390480a371e9b4d67eaad05ac8b02ecd8d6"
+let sdkChecksum = "21d7868655d69b8b7240986fb30b2f57ea5acc475bddca5b90c12c037ed00329"
+let paymentMethodsChecksum = "cc70896014c677178735edee659380d2f4882dd44bcc85ba34ccc179302af1d2"
+let klarnaChecksum = "0fe75e674a8e835713a4eb09255640752aa032dbef9a15ad1ae3e508b26acd33"
 
 let sdkURL = "https://github.com/\(githubRepo)/releases/download/\(releaseVersion)/CheckoutComponentsSDK.xcframework.zip"
 let paymentMethodsURL = "https://github.com/\(githubRepo)/releases/download/\(releaseVersion)/CheckoutPaymentMethods.xcframework.zip"
