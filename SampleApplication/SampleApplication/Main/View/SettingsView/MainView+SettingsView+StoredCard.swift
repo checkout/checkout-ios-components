@@ -86,6 +86,7 @@ extension MainView {
           storedCardPaymentButtonActionView
         }
         storedCardCaptureCVVView
+        storedCardAllowRemoveInstrumentView
         storedCardAcceptedCardSchemesView
         storedCardAcceptedCardTypesView
       }
@@ -120,6 +121,11 @@ extension MainView {
   var storedCardCaptureCVVView: some View {
     Toggle("Capture CVV", isOn: $viewModel.storedCardCaptureCVV)
       .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.storedCardCaptureCVVToggle.rawValue)
+  }
+
+  var storedCardAllowRemoveInstrumentView: some View {
+    Toggle("Allow removing saved cards", isOn: $viewModel.storedCardAllowRemoveInstrument)
+      .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.storedCardAllowRemoveInstrumentToggle.rawValue)
   }
 
   var storedCardDisplayModeView: some View {

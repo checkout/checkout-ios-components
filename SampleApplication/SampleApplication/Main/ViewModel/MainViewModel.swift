@@ -23,6 +23,15 @@ enum PaymentMethodType: CaseIterable {
   case tamara
   case ideal
   case knet
+  case eps
+  case alma
+  case benefit
+  case vipps
+  case mobilePay
+  case multibanco
+  case p24
+  case qpay
+  case stablecoin
   case stcPay
   case klarna
 }
@@ -62,6 +71,8 @@ final class MainViewModel: ObservableObject {
   @Published var baseURLPrefix: String = ""
   #if INTERNAL_SAMPLE_APP
   @Published var selectedMerchantKey: MerchantKeyPreset?
+  @Published var selectedAPMPreset: APMTestPreset?
+  var contactBeforeKlarnaPreset: PaymentSessionContact?
   @Published var isDevFlagsExpanded: Bool = false
   #endif
   @Published var selectedAddressConfiguration: AddressComponentConfiguration = .prefillCustomized
@@ -108,6 +119,7 @@ final class MainViewModel: ObservableObject {
   @Published var showStoredCardPayButton: Bool = true
   @Published var storedCardPaymentButtonAction: CheckoutComponents.PaymentButtonAction = .payment
   @Published var storedCardCaptureCVV: Bool = false
+  @Published var storedCardAllowRemoveInstrument: Bool = false
   @Published var storedCardAcceptedCardSchemes: Set<CardScheme> = []
   @Published var storedCardAcceptedCardTypes: Set<CheckoutComponents.CardType> = []
   @Published var storePaymentDetails: StorePaymentDetailsOption = .collectConsent
@@ -177,20 +189,9 @@ final class MainViewModel: ObservableObject {
     var providers: [any CheckoutComponents.PaymentMethodProvider] = []
 
     #if canImport(CheckoutPaymentMethods)
-    if selectedPaymentMethodTypes.contains(.tabby) {
-      providers.append(CheckoutPaymentOptions.Provider.tabby)
-    }
-    if selectedPaymentMethodTypes.contains(.tamara) {
-      providers.append(CheckoutPaymentOptions.Provider.tamara)
-    }
-    if selectedPaymentMethodTypes.contains(.ideal) {
-      providers.append(CheckoutPaymentOptions.Provider.ideal)
-    }
-    if selectedPaymentMethodTypes.contains(.knet) {
-      providers.append(CheckoutPaymentOptions.Provider.knet)
-    }
-    if selectedPaymentMethodTypes.contains(.stcPay) {
-      providers.append(CheckoutPaymentOptions.Provider.stcPay)
+    let selectedTypeIDs = Set(selectedPaymentMethodTypes.map { Self.paymentMethodTypeID($0) })
+    providers += CheckoutPaymentOptions.Provider.all.filter {
+      !selectedTypeIDs.isDisjoint(with: $0.paymentMethodTypeIDs)
     }
     #endif
 
@@ -214,7 +215,7 @@ final class MainViewModel: ObservableObject {
   ) {
     self.merchantKeyPresetProvider = merchantKeyPresetProvider
     self.devFlagSettings = devFlagSettings
-    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet]
+    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .eps, .alma, .benefit, .vipps, .mobilePay, .multibanco, .p24, .qpay, .stablecoin]
     merchantKeyPresetsLoading = Task { await loadMerchantKeyPresets() }
   }
 
@@ -223,7 +224,7 @@ final class MainViewModel: ObservableObject {
   }
   #else
   init() {
-    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .stcPay, .klarna]
+    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .eps, .alma, .benefit, .vipps, .mobilePay, .multibanco, .p24, .qpay, .stablecoin, .stcPay, .klarna]
   }
   #endif
 }
@@ -308,7 +309,9 @@ extension MainViewModel {
       amount: amount,
       currency: selectedCurrency.rawValue,
       billing: BillingType(address: address, phone: phone),
-      reference: "cf72664f31984a7ab841d51b7305dc72",
+      // A fresh reference per session: Benefit declines a reference it has already seen,
+      // and drops out of the session when the reference has anything but letters and digits.
+      reference: UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased(),
       description: "Set of 3 masks",
       billingDescriptor: BillingDescriptor(name: "SUPERHEROES.COM",
                                            city: "GOTHAM"),
@@ -392,31 +395,38 @@ extension MainViewModel {
       return try checkoutComponentsSDK.create(getStoredCardPaymentMethod())
     case .applePay:
       return try checkoutComponentsSDK.create(getApplePayPaymentMethod())
-    #if canImport(CheckoutPaymentMethods)
-    case .tabby:
-      return try checkoutComponentsSDK.create(CheckoutPaymentOptions.Provider.tabby,
-                                              showPayButton: showAPMPayButton)
-    case .tamara:
-      return try checkoutComponentsSDK.create(CheckoutPaymentOptions.Provider.tamara,
-                                              showPayButton: showAPMPayButton)
-    case .ideal:
-      return try checkoutComponentsSDK.create(CheckoutPaymentOptions.Provider.ideal,
-                                              showPayButton: showAPMPayButton)
-    case .knet:
-      return try checkoutComponentsSDK.create(CheckoutPaymentOptions.Provider.knet,
-                                              showPayButton: showAPMPayButton)
-    case .stcPay:
-      return try checkoutComponentsSDK.create(CheckoutPaymentOptions.Provider.stcPay,
-                                              showPayButton: showAPMPayButton)
-    #endif
     #if canImport(CheckoutKlarnaSDK)
     case .klarna:
       return try checkoutComponentsSDK.create(CheckoutKlarna.Provider.klarna(returnURL: klarnaReturnURL,
                                                                              theme: klarnaTheme),
                                               showPayButton: showAPMPayButton)
     #endif
+    #if canImport(CheckoutPaymentMethods)
+    default:
+      return try checkoutComponentsSDK.create(Self.paymentMethodProvider(for: selectedComponentType),
+                                              showPayButton: showAPMPayButton)
+    #endif
     }
   }
+
+  /// Sample-app case names match the backend payment method type once lowercased
+  /// (`mobilePay` -> `mobilepay`, `stcPay` -> `stcpay`).
+  private static func paymentMethodTypeID(_ option: some Hashable) -> String {
+    String(describing: option).lowercased()
+  }
+
+  #if canImport(CheckoutPaymentMethods)
+  /// The plugin provider for a standalone APM picked in settings.
+  private static func paymentMethodProvider(
+    for component: CheckoutComponent
+  ) -> any CheckoutComponents.PaymentMethodProvider {
+    let typeID = paymentMethodTypeID(component)
+    guard let provider = CheckoutPaymentOptions.Provider.all.first(where: { $0.paymentMethodTypeIDs.contains(typeID) }) else {
+      preconditionFailure("No CheckoutPaymentOptions.Provider handles \(typeID)")
+    }
+    return provider
+  }
+  #endif
 
   // Step 4: Render the created component to get the view to be shown
   func render(component: Any) -> AnyView? {
@@ -501,6 +511,105 @@ extension MainViewModel {
     }
   }
 
+  var isEpsSelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.eps) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.eps)
+      } else {
+        selectedPaymentMethodTypes.remove(.eps)
+      }
+    }
+  }
+
+  var isAlmaSelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.alma) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.alma)
+      } else {
+        selectedPaymentMethodTypes.remove(.alma)
+      }
+    }
+  }
+
+  var isBenefitSelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.benefit) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.benefit)
+      } else {
+        selectedPaymentMethodTypes.remove(.benefit)
+      }
+    }
+  }
+
+  var isVippsSelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.vipps) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.vipps)
+      } else {
+        selectedPaymentMethodTypes.remove(.vipps)
+      }
+    }
+  }
+
+  var isMobilePaySelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.mobilePay) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.mobilePay)
+      } else {
+        selectedPaymentMethodTypes.remove(.mobilePay)
+      }
+    }
+  }
+
+  var isMultibancoSelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.multibanco) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.multibanco)
+      } else {
+        selectedPaymentMethodTypes.remove(.multibanco)
+      }
+    }
+  }
+
+  var isP24Selected: Bool {
+    get { selectedPaymentMethodTypes.contains(.p24) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.p24)
+      } else {
+        selectedPaymentMethodTypes.remove(.p24)
+      }
+    }
+  }
+
+  var isQPaySelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.qpay) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.qpay)
+      } else {
+        selectedPaymentMethodTypes.remove(.qpay)
+      }
+    }
+  }
+
+  var isStablecoinSelected: Bool {
+    get { selectedPaymentMethodTypes.contains(.stablecoin) }
+    set {
+      if newValue {
+        selectedPaymentMethodTypes.insert(.stablecoin)
+      } else {
+        selectedPaymentMethodTypes.remove(.stablecoin)
+      }
+    }
+  }
+
   var isSTCPaySelected: Bool {
     get { selectedPaymentMethodTypes.contains(.stcPay) }
     set {
@@ -548,6 +657,42 @@ extension MainViewModel {
 
     if isKnetSelected {
       selectedMethods.append("KNET")
+    }
+
+    if isEpsSelected {
+      selectedMethods.append("EPS")
+    }
+
+    if isAlmaSelected {
+      selectedMethods.append("Alma")
+    }
+
+    if isBenefitSelected {
+      selectedMethods.append("Benefit")
+    }
+
+    if isVippsSelected {
+      selectedMethods.append("Vipps")
+    }
+
+    if isMobilePaySelected {
+      selectedMethods.append("MobilePay")
+    }
+
+    if isMultibancoSelected {
+      selectedMethods.append("Multibanco")
+    }
+
+    if isP24Selected {
+      selectedMethods.append("Przelewy24")
+    }
+
+    if isQPaySelected {
+      selectedMethods.append("QPay")
+    }
+
+    if isStablecoinSelected {
+      selectedMethods.append("Stablecoin")
     }
 
     if isSTCPaySelected {
@@ -616,13 +761,16 @@ extension MainViewModel {
   }
 
   func getStoredCardPaymentMethod() -> CheckoutComponents.PaymentMethod {
-    let storedCardConfiguration = CheckoutComponents.StoredCardConfiguration(showPayButton: showStoredCardPayButton,
-                                                                              paymentButtonAction: storedCardPaymentButtonAction,
-                                                                              captureCVV: storedCardCaptureCVV,
-                                                                              displayMode: storedCardDisplayMode,
-                                                                              acceptedCardSchemes: storedCardAcceptedCardSchemes,
-                                                                              acceptedCardTypes: storedCardAcceptedCardTypes,
-                                                                              rememberMeConfiguration: rememberMeConfiguration)
+    let storedCardConfiguration = CheckoutComponents.StoredCardConfiguration(
+      showPayButton: showStoredCardPayButton,
+      paymentButtonAction: storedCardPaymentButtonAction,
+      captureCVV: storedCardCaptureCVV,
+      displayMode: storedCardDisplayMode,
+      acceptedCardSchemes: storedCardAcceptedCardSchemes,
+      acceptedCardTypes: storedCardAcceptedCardTypes,
+      rememberMeConfiguration: rememberMeConfiguration,
+      allowRemoveInstrument: storedCardAllowRemoveInstrument
+    )
 
     return .storedCard(storedCardConfiguration: storedCardConfiguration,
                        cardConfiguration: .init(displayCardHolderName: displayCardHolderName,
@@ -647,13 +795,14 @@ extension MainViewModel {
     checkoutComponentsView = nil
     cvvTokenizationResult = nil
     selectedComponentType = .flow
-    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .stcPay, .klarna]
+    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .eps, .alma, .benefit, .vipps, .mobilePay, .multibanco, .p24, .qpay, .stablecoin, .stcPay, .klarna]
     showCardPayButton = true
     paymentButtonAction = .payment
     selectedLocale = .locale(.en_GB)
     selectedEnvironment = .sandbox
     #if INTERNAL_SAMPLE_APP
     selectedMerchantKey = availableMerchantKeys.first
+    selectedAPMPreset = nil
     #endif
     selectedAddressConfiguration = .prefillCustomized
     isDefaultAppearance = true
@@ -671,7 +820,13 @@ extension MainViewModel {
     return [selectedLocale.displayName: [
       .card: "😂",
       .cardHolderName: "🤷🏻‍♂️",
-      .cardNumber: "🔢"
+      .cardNumber: "🔢",
+      .storedCardRemove: "🗑️ Delete card",
+      .storedCardRemoveConfirmTitle: "🗑️ Delete card %@?",
+      .storedCardRemoveConfirmDescription: "⌨️ Re-enter your card to pay",
+      .storedCardRemoveKeep: "✋ Keep card",
+      .storedCardRemoveDeleting: "⏳ Deleting…",
+      .storedCardRemoveError: "💥 Couldn’t remove this card"
     ]]
   }
 }

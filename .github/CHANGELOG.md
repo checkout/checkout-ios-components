@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 
 #### 2.x Releases
 
+## [3.1.0](https://github.com/checkout/checkout-ios-components/releases/tag/3.1.0)
+
+Released on 03.12.2026
+
+Updates:
+
+- **What's new**
+   - [ADDED] Delete saved cards functionality
+   - [ADDED] StableCoin payment method
+   - [ADDED] EPS payment method
+   - [ADDED] Alma payment method
+   - [ADDED] Benefit payment method
+   - [ADDED] Vipps payment method
+   - [ADDED] MobilePay payment method
+   - [ADDED] QPay payment method
+   - [ADDED] Multibanco payment method
+   - [ADDED] Przelewy24 (P24) payment method
+
+##
+
 ## [3.0.0](https://github.com/checkout/checkout-ios-components/releases/tag/3.0.0)
 
 Released on 24.11.2026
