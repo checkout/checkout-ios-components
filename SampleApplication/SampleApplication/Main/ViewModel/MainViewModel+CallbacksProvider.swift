@@ -110,7 +110,9 @@ extension MainViewModel {
   }
 
   func onTokenized() -> (@Sendable (CheckoutComponents.TokenizationResult) -> CheckoutComponents.CallbackResult)? {
-    { [weak self] tokenizationResult in
+    let rejectToken = rejectTokenOnTokenized
+
+    return { [weak self] tokenizationResult in
       guard let self else { return .rejected(message: nil) }
       
       debugPrint("onTokenized: Token: \(tokenizationResult)")
@@ -125,7 +127,7 @@ extension MainViewModel {
         self.generatedToken = tokenizationResult.data.token
       }
 
-      return .accepted
+      return rejectToken ? .rejected(message: "Token rejected by onTokenized.") : .accepted
     }
   }
   

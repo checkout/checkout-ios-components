@@ -32,6 +32,7 @@ enum CheckoutComponent: String, CaseIterable {
   case p24 = "Przelewy24"
   case qpay = "QPay"
   case stablecoin = "Stablecoin"
+  case twint = "TWINT"
   case stcPay = "STC Pay"
 #if canImport(CheckoutKlarnaSDK)
   case klarna = "Klarna"
@@ -83,6 +84,8 @@ enum CheckoutComponent: String, CaseIterable {
       return "qpay"
     case .stablecoin:
       return "stablecoin"
+    case .twint:
+      return "twint"
     case .stcPay:
       return "stc_pay"
 #if canImport(CheckoutKlarnaSDK)
@@ -165,40 +168,10 @@ extension MainView {
         Text("with")
 
         Menu(viewModel.selectedPaymentMethodsTitle) {
-          Toggle("Card", isOn: $viewModel.isCardSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.cardPaymentMethodOption.rawValue)
-          Toggle("Apple Pay", isOn: $viewModel.isApplePaySelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.applePayPaymentMethodOption.rawValue)
-          Toggle("Tabby", isOn: $viewModel.isTabbySelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.tabbyPaymentMethodOption.rawValue)
-          Toggle("Tamara", isOn: $viewModel.isTamaraSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.tamaraPaymentMethodOption.rawValue)
-          Toggle("iDEAL", isOn: $viewModel.isIdealSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.idealPaymentMethodOption.rawValue)
-          Toggle("KNET", isOn: $viewModel.isKnetSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.knetPaymentMethodOption.rawValue)
-          Toggle("EPS", isOn: $viewModel.isEpsSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.epsPaymentMethodOption.rawValue)
-          Toggle("Alma", isOn: $viewModel.isAlmaSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.almaPaymentMethodOption.rawValue)
-          Toggle("Benefit", isOn: $viewModel.isBenefitSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.benefitPaymentMethodOption.rawValue)
-          Toggle("Vipps", isOn: $viewModel.isVippsSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.vippsPaymentMethodOption.rawValue)
-          Toggle("MobilePay", isOn: $viewModel.isMobilePaySelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.mobilePayPaymentMethodOption.rawValue)
-          Toggle("Multibanco", isOn: $viewModel.isMultibancoSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.multibancoPaymentMethodOption.rawValue)
-          Toggle("Przelewy24", isOn: $viewModel.isP24Selected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.p24PaymentMethodOption.rawValue)
-          Toggle("QPay", isOn: $viewModel.isQPaySelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.qpayPaymentMethodOption.rawValue)
-          Toggle("Stablecoin", isOn: $viewModel.isStablecoinSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.stablecoinPaymentMethodOption.rawValue)
-          Toggle("STC Pay", isOn: $viewModel.isSTCPaySelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.stcPayPaymentMethodOption.rawValue)
-          Toggle("Klarna", isOn: $viewModel.isKlarnaSelected)
-            .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.klarnaPaymentMethodOption.rawValue)
+          ForEach(PaymentMethodType.allCases, id: \.self) { type in
+            Toggle(type.rawValue, isOn: $viewModel.selectedPaymentMethodTypes.contains(type))
+              .accessibilityIdentifier(type.accessibilityIdentifier.rawValue)
+          }
         }.accessibilityIdentifier(AccessibilityIdentifier.SettingsView.paymentMethodPicker.rawValue)
       }
     }
@@ -214,9 +187,9 @@ extension MainView {
       // Payment button action picker - only visible when showCardPayButton is true
       if viewModel.showCardPayButton {
         HStack {
-          Text("Payment button action:")
+          Text("Card payment button action:")
 
-          Picker("Payment button action",
+          Picker("Card payment button action",
                  selection: $viewModel.paymentButtonAction) {
             Text("Payment")
               .tag(CheckoutComponents.PaymentButtonAction.payment)
@@ -252,8 +225,35 @@ extension MainView {
       .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.onAuthorizedRejectToggle.rawValue)
   }
 
+  var onTokenizedRejectView: some View {
+    Toggle("onTokenized: reject token", isOn: $viewModel.rejectTokenOnTokenized)
+      .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.onTokenizedRejectToggle.rawValue)
+  }
+
   var showApplePayButtonView: some View {
     Toggle("Show Apple Pay button", isOn: $viewModel.showApplePayButton)
+  }
+
+  var applePayPaymentButtonActionView: some View {
+    Group {
+      if viewModel.showApplePayButton {
+        HStack {
+          Text("Apple Pay payment button action:")
+
+          Picker("Apple Pay payment button action",
+                 selection: $viewModel.applePayPaymentButtonAction) {
+            Text("Payment")
+              .tag(CheckoutComponents.PaymentButtonAction.payment)
+              .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.applePayPayment.rawValue)
+
+            Text("Tokenize")
+              .tag(CheckoutComponents.PaymentButtonAction.tokenization)
+              .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.applePayTokenize.rawValue)
+          }
+          .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.applePayPayButtonPicker.rawValue)
+        }
+      }
+    }
   }
 
   var showAPMPayButtonView: some View {
@@ -393,6 +393,7 @@ extension MainView {
       VStack(alignment: .leading, spacing: 12) {
         cardOptionsView
         showApplePayButtonView
+        applePayPaymentButtonActionView
         showAPMPayButtonView
         applePayButtonStyleView
         applePayButtonTypeView
@@ -411,6 +412,7 @@ extension MainView {
         rememberMeAcceptedCardTypesView
 
         onAuthorizedRejectView
+        onTokenizedRejectView
 
         VStack(alignment: .leading, spacing: 12) {
           submitPaymentMethodView
@@ -694,5 +696,21 @@ extension CheckoutComponents.ApplePayButtonType {
     case .contribute: return "Contribute"
     case .tip: return "Tip"
     }
+  }
+}
+
+private extension Binding {
+  /// A toggle binding for whether `element` is in the bound set.
+  func contains<Element: Hashable>(_ element: Element) -> Binding<Bool> where Value == Set<Element> {
+    Binding<Bool>(
+      get: { wrappedValue.contains(element) },
+      set: { isOn in
+        if isOn {
+          wrappedValue.insert(element)
+        } else {
+          wrappedValue.remove(element)
+        }
+      }
+    )
   }
 }
