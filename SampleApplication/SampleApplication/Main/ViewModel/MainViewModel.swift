@@ -16,24 +16,51 @@ import CheckoutPaymentMethods
 import CheckoutKlarnaSDK
 #endif
 
-enum PaymentMethodType: CaseIterable {
-  case card
-  case applePay
-  case tabby
-  case tamara
-  case ideal
-  case knet
-  case eps
-  case alma
-  case benefit
-  case vipps
-  case mobilePay
-  case multibanco
-  case p24
-  case qpay
-  case stablecoin
-  case stcPay
-  case klarna
+/// Payment methods the sample app can switch on for Flow, listed in settings-menu order.
+/// The raw value is the menu title; `String(describing:)` still gives the case name, which
+/// `paymentMethodTypeID(_:)` and the launch config rely on.
+enum PaymentMethodType: String, CaseIterable {
+  case card = "Card"
+  case applePay = "Apple Pay"
+  case tabby = "Tabby"
+  case tamara = "Tamara"
+  case ideal = "iDEAL"
+  case knet = "KNET"
+  case eps = "EPS"
+  case alma = "Alma"
+  case benefit = "Benefit"
+  case vipps = "Vipps"
+  case mobilePay = "MobilePay"
+  case multibanco = "Multibanco"
+  case p24 = "Przelewy24"
+  case qpay = "QPay"
+  case stablecoin = "Stablecoin"
+  case twint = "TWINT"
+  case stcPay = "STC Pay"
+  case klarna = "Klarna"
+
+  var accessibilityIdentifier: AccessibilityIdentifier.SettingsView {
+    switch self {
+    case .card: .cardPaymentMethodOption
+    case .applePay: .applePayPaymentMethodOption
+    case .tabby: .tabbyPaymentMethodOption
+    case .tamara: .tamaraPaymentMethodOption
+    case .ideal: .idealPaymentMethodOption
+    case .knet: .knetPaymentMethodOption
+    case .eps: .epsPaymentMethodOption
+    case .alma: .almaPaymentMethodOption
+    case .benefit: .benefitPaymentMethodOption
+    case .vipps: .vippsPaymentMethodOption
+    case .mobilePay: .mobilePayPaymentMethodOption
+    case .multibanco: .multibancoPaymentMethodOption
+    case .p24: .p24PaymentMethodOption
+    case .qpay: .qpayPaymentMethodOption
+    case .stablecoin: .stablecoinPaymentMethodOption
+    case .twint: .twintPaymentMethodOption
+    case .stcPay: .stcPayPaymentMethodOption
+    case .klarna: .klarnaPaymentMethodOption
+    }
+  }
 }
 
 enum CustomButtonOperation: String, CaseIterable {
@@ -60,6 +87,7 @@ final class MainViewModel: ObservableObject {
   @Published var showCardPayButton: Bool = true
   @Published var showAPMPayButton: Bool = true
   @Published var paymentButtonAction: CheckoutComponents.PaymentButtonAction = .payment
+  @Published var applePayPaymentButtonAction: CheckoutComponents.PaymentButtonAction = .payment
   @Published var selectedComponentType: CheckoutComponent = .flow
   @Published var selectedPaymentMethodTypes: Set<PaymentMethodType> = []
   @Published var selectedLocale: LocaleOption = .locale(.en_GB)
@@ -86,6 +114,7 @@ final class MainViewModel: ObservableObject {
   @Published var applePayAcceptedCardTypes: Set<CheckoutComponents.CardType> = []
   @Published var handleSubmitManually = false
   @Published var rejectPaymentOnAuthorized = false
+  @Published var rejectTokenOnTokenized = false
   @Published var updatedAmount = ""
   @Published var isShowUpdateView = false
   @Published var showApplePayButton: Bool = true
@@ -215,7 +244,8 @@ final class MainViewModel: ObservableObject {
   ) {
     self.merchantKeyPresetProvider = merchantKeyPresetProvider
     self.devFlagSettings = devFlagSettings
-    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .eps, .alma, .benefit, .vipps, .mobilePay, .multibanco, .p24, .qpay, .stablecoin]
+    // STC Pay and Klarna start off; their APM presets switch them on.
+    selectedPaymentMethodTypes = Set(PaymentMethodType.allCases).subtracting([.stcPay, .klarna])
     merchantKeyPresetsLoading = Task { await loadMerchantKeyPresets() }
   }
 
@@ -224,7 +254,7 @@ final class MainViewModel: ObservableObject {
   }
   #else
   init() {
-    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .eps, .alma, .benefit, .vipps, .mobilePay, .multibanco, .p24, .qpay, .stablecoin, .stcPay, .klarna]
+    selectedPaymentMethodTypes = Set(PaymentMethodType.allCases)
   }
   #endif
 }
@@ -445,269 +475,11 @@ extension MainViewModel {
 }
 
 extension MainViewModel {
-  var isCardSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.card) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.card)
-      } else {
-        selectedPaymentMethodTypes.remove(.card)
-      }
-    }
-  }
-  
-  var isApplePaySelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.applePay) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.applePay)
-      } else {
-        selectedPaymentMethodTypes.remove(.applePay)
-      }
-    }
-  }
-
-  var isTabbySelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.tabby) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.tabby)
-      } else {
-        selectedPaymentMethodTypes.remove(.tabby)
-      }
-    }
-  }
-
-  var isTamaraSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.tamara) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.tamara)
-      } else {
-        selectedPaymentMethodTypes.remove(.tamara)
-      }
-    }
-  }
-
-  var isIdealSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.ideal) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.ideal)
-      } else {
-        selectedPaymentMethodTypes.remove(.ideal)
-      }
-    }
-  }
-
-  var isKnetSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.knet) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.knet)
-      } else {
-        selectedPaymentMethodTypes.remove(.knet)
-      }
-    }
-  }
-
-  var isEpsSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.eps) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.eps)
-      } else {
-        selectedPaymentMethodTypes.remove(.eps)
-      }
-    }
-  }
-
-  var isAlmaSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.alma) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.alma)
-      } else {
-        selectedPaymentMethodTypes.remove(.alma)
-      }
-    }
-  }
-
-  var isBenefitSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.benefit) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.benefit)
-      } else {
-        selectedPaymentMethodTypes.remove(.benefit)
-      }
-    }
-  }
-
-  var isVippsSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.vipps) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.vipps)
-      } else {
-        selectedPaymentMethodTypes.remove(.vipps)
-      }
-    }
-  }
-
-  var isMobilePaySelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.mobilePay) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.mobilePay)
-      } else {
-        selectedPaymentMethodTypes.remove(.mobilePay)
-      }
-    }
-  }
-
-  var isMultibancoSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.multibanco) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.multibanco)
-      } else {
-        selectedPaymentMethodTypes.remove(.multibanco)
-      }
-    }
-  }
-
-  var isP24Selected: Bool {
-    get { selectedPaymentMethodTypes.contains(.p24) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.p24)
-      } else {
-        selectedPaymentMethodTypes.remove(.p24)
-      }
-    }
-  }
-
-  var isQPaySelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.qpay) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.qpay)
-      } else {
-        selectedPaymentMethodTypes.remove(.qpay)
-      }
-    }
-  }
-
-  var isStablecoinSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.stablecoin) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.stablecoin)
-      } else {
-        selectedPaymentMethodTypes.remove(.stablecoin)
-      }
-    }
-  }
-
-  var isSTCPaySelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.stcPay) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.stcPay)
-      } else {
-        selectedPaymentMethodTypes.remove(.stcPay)
-      }
-    }
-  }
-
-  var isKlarnaSelected: Bool {
-    get { selectedPaymentMethodTypes.contains(.klarna) }
-    set {
-      if newValue {
-        selectedPaymentMethodTypes.insert(.klarna)
-      } else {
-        selectedPaymentMethodTypes.remove(.klarna)
-      }
-    }
-  }
-
   var selectedPaymentMethodsTitle: String {
-    var selectedMethods: [String] = []
-
-    if isCardSelected {
-      selectedMethods.append("Card")
-    }
-
-    if isApplePaySelected {
-      selectedMethods.append("Apple Pay")
-    }
-
-    if isTabbySelected {
-      selectedMethods.append("Tabby")
-    }
-
-    if isTamaraSelected {
-      selectedMethods.append("Tamara")
-    }
-
-    if isIdealSelected {
-      selectedMethods.append("iDEAL")
-    }
-
-    if isKnetSelected {
-      selectedMethods.append("KNET")
-    }
-
-    if isEpsSelected {
-      selectedMethods.append("EPS")
-    }
-
-    if isAlmaSelected {
-      selectedMethods.append("Alma")
-    }
-
-    if isBenefitSelected {
-      selectedMethods.append("Benefit")
-    }
-
-    if isVippsSelected {
-      selectedMethods.append("Vipps")
-    }
-
-    if isMobilePaySelected {
-      selectedMethods.append("MobilePay")
-    }
-
-    if isMultibancoSelected {
-      selectedMethods.append("Multibanco")
-    }
-
-    if isP24Selected {
-      selectedMethods.append("Przelewy24")
-    }
-
-    if isQPaySelected {
-      selectedMethods.append("QPay")
-    }
-
-    if isStablecoinSelected {
-      selectedMethods.append("Stablecoin")
-    }
-
-    if isSTCPaySelected {
-      selectedMethods.append("STC Pay")
-    }
-
-    if isKlarnaSelected {
-      selectedMethods.append("Klarna")
-    }
-
-    if selectedMethods.isEmpty {
-      return "Payment Methods"
-    } else {
-      return selectedMethods.joined(separator: ", ")
-    }
+    let titles = PaymentMethodType.allCases
+      .filter(selectedPaymentMethodTypes.contains)
+      .map(\.rawValue)
+    return titles.isEmpty ? "Payment Methods" : titles.joined(separator: ", ")
   }
 
   // Computed property to get actual payment methods with current configuration
@@ -788,16 +560,18 @@ extension MainViewModel {
               applePayConfiguration: .init(acceptedCardSchemes: applePayAcceptedCardSchemes,
                                            acceptedCardTypes: applePayAcceptedCardTypes,
                                            buttonStyle: applePayButtonStyle,
-                                           buttonType: applePayButtonType))
+                                           buttonType: applePayButtonType,
+                                           paymentButtonAction: applePayPaymentButtonAction))
   }
   
   func resetToDefaultConfiguration() {
     checkoutComponentsView = nil
     cvvTokenizationResult = nil
     selectedComponentType = .flow
-    selectedPaymentMethodTypes = [.card, .applePay, .tabby, .tamara, .ideal, .knet, .eps, .alma, .benefit, .vipps, .mobilePay, .multibanco, .p24, .qpay, .stablecoin, .stcPay, .klarna]
+    selectedPaymentMethodTypes = Set(PaymentMethodType.allCases)
     showCardPayButton = true
     paymentButtonAction = .payment
+    applePayPaymentButtonAction = .payment
     selectedLocale = .locale(.en_GB)
     selectedEnvironment = .sandbox
     #if INTERNAL_SAMPLE_APP

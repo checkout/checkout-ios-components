@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 
 #### 2.x Releases
 
+## [3.2.0](https://github.com/checkout/checkout-ios-components/releases/tag/3.2.0)
+
+Released on 10.12.2026
+
+Updates:
+
+- **What's new**
+   - [ADDED] Wallet tokenization only mode
+   - [ADDED] Twint payment method
+   - [UPDATED] Show Mada scheme icon in prominent position
+
+##
+
 ## [3.1.0](https://github.com/checkout/checkout-ios-components/releases/tag/3.1.0)
 
 Released on 03.12.2026
