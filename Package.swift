@@ -39,7 +39,10 @@ let package = Package(
     ),
     .package(
       url: "https://github.com/klarna/klarna-mobile-sdk-spm",
-      from: "2.13.0"
+      // CheckoutKlarnaSDK is a prebuilt binary that links Klarna's Swift symbols, so it only
+      // loads with the Klarna version it was built against. Keep this equal to the version
+      // pinned in CheckoutKlarnaSDK/Package.swift, and bump both together.
+      exact: "2.18.0"
     )
   ],
   targets: [
