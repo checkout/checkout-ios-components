@@ -101,7 +101,6 @@ enum ApplePayType: String, CaseIterable {
   case pending
 }
 
-
 /// The security code lengths `CardCVVConfiguration` accepts.
 enum CVVLength: UInt, CaseIterable {
   case three = 3
@@ -622,17 +621,18 @@ extension MainView {
   var updateAmountSettingView: some View {
     Toggle("Show update amount view", isOn: $viewModel.isShowUpdateView)
   }
-
 }
 
 // MARK: - Helping Structures
 
 extension MainView {
   @ViewBuilder
-  func expandableSection<Content: View>(title: String,
-                                        isExpanded: Binding<Bool>,
-                                        accessibilityIdentifier: String? = nil,
-                                        @ViewBuilder content: () -> Content) -> some View {
+  func expandableSection<Content: View>(
+    title: String,
+    isExpanded: Binding<Bool>,
+    accessibilityIdentifier: String? = nil,
+    @ViewBuilder content: () -> Content
+  ) -> some View {
     VStack(alignment: .leading) {
       Button(action: {
         withAnimation(.easeInOut(duration: 0.3)) {

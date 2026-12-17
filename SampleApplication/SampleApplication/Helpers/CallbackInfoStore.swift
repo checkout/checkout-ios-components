@@ -28,7 +28,9 @@ final class CallbackInfoStore: ObservableObject {
   func add(_ info: String, persist: Bool = true) {
     let entry = "\(Self.timestampFormatter.string(from: Date())) - \(info)"
     entries.append(entry)
-    guard persist else { return }
+    guard persist else {
+      return
+    }
     persistedEntries.append(entry)
     defaults.set(persistedEntries, forKey: Self.storageKey)
   }

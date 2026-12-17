@@ -17,7 +17,14 @@ struct SubmitPaymentSessionRequest: Encodable {
     case threeDS = "3ds"
   }
   
-  init(sessionData: String, amount: Int? = nil, reference: String? = nil, ipAddress: String? = nil, items: [SubmitPaymentSessionRequestItem]? = nil, threeDS: ThreeDS? = nil) {
+  init(
+    sessionData: String,
+    amount: Int? = nil,
+    reference: String? = nil,
+    ipAddress: String? = nil,
+    items: [SubmitPaymentSessionRequestItem]? = nil,
+    threeDS: ThreeDS? = nil
+  ) {
     self.sessionData = sessionData
     self.amount = amount
     self.reference = reference

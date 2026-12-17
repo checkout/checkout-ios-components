@@ -74,9 +74,11 @@ struct StoredCardConfiguration: Encodable {
   let instrumentIds: [String]?
   let defaultInstrumentId: String?
 
-  init(customerId: String? = nil,
-       instrumentIds: [String]? = nil,
-       defaultInstrumentId: String? = nil) {
+  init(
+    customerId: String? = nil,
+    instrumentIds: [String]? = nil,
+    defaultInstrumentId: String? = nil
+  ) {
     self.customerId = customerId
     self.instrumentIds = instrumentIds
     self.defaultInstrumentId = defaultInstrumentId

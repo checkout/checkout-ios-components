@@ -20,6 +20,7 @@ enum CountryOption: String, CaseIterable, Hashable {
   case qa = "QA"
   case us = "US"
   case ch = "CH"
+  case au = "AU"
 
   var displayName: String { rawValue }
 
@@ -42,6 +43,7 @@ enum CurrencyOption: String, CaseIterable, Hashable {
   case qar = "QAR"
   case usd = "USD"
   case chf = "CHF"
+  case aud = "AUD"
 
   var displayName: String { rawValue }
 
