@@ -9,10 +9,12 @@ import CheckoutComponentsSDK
 import Foundation
 
 struct NetworkLayer {
-  func createPaymentSession(request: PaymentSessionRequest,
-                            environment: CheckoutComponents.Environment,
-                            baseURLPrefix: String,
-                            secretKey: String) async throws -> PaymentSession {
+  func createPaymentSession(
+    request: PaymentSessionRequest,
+    environment: CheckoutComponents.Environment,
+    baseURLPrefix: String,
+    secretKey: String
+  ) async throws -> PaymentSession {
     let encoder = JSONEncoder()
     encoder.keyEncodingStrategy = .convertToSnakeCase
     let requestBody = try encoder.encode(request)
@@ -41,10 +43,12 @@ struct NetworkLayer {
     return try decoder.decode(PaymentSession.self, from: data)
   }
   
-  func submitPaymentSession(paymentSessionId: String,
-                            request: SubmitPaymentSessionRequest,
-                            environment: CheckoutComponents.Environment,
-                            secretKey: String) async throws -> CheckoutComponents.PaymentSessionSubmissionResult {
+  func submitPaymentSession(
+    paymentSessionId: String,
+    request: SubmitPaymentSessionRequest,
+    environment: CheckoutComponents.Environment,
+    secretKey: String
+  ) async throws -> CheckoutComponents.PaymentSessionSubmissionResult {
     let encoder = JSONEncoder()
     encoder.keyEncodingStrategy = .convertToSnakeCase
     let requestBody = try encoder.encode(request)

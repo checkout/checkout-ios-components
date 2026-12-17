@@ -14,7 +14,7 @@ extension CardScheme {
   static let selectableCases: [CardScheme] = [
     .americanExpress, .cartesBancaires,
     .chinaUnionPay, .dinersClub,
-    .discover, .jcb,
+    .discover, .eftpos, .jcb,
     .mada, .jaywan, .mastercard,
     .visa, .maestro
   ]
@@ -25,9 +25,11 @@ extension MainView {
     CardScheme.selectableCases
   }
 
-  func acceptedCardSchemesPicker(title: String,
-                                 selectedSchemes: Binding<Set<CardScheme>>,
-                                 accessibilityIdentifierSuffix: String) -> some View {
+  func acceptedCardSchemesPicker(
+    title: String,
+    selectedSchemes: Binding<Set<CardScheme>>,
+    accessibilityIdentifierSuffix: String
+  ) -> some View {
     DisclosureGroup {
       ForEach(allCardSchemes, id: \.self) { scheme in
         Button(action: {
@@ -93,10 +95,12 @@ extension MainView {
     ]
   }
 
-  func acceptedCardTypesPicker(title: String,
-                               selectedTypes: Binding<Set<CheckoutComponents.CardType>>,
-                               cardTypes: [CheckoutComponents.CardType],
-                               accessibilityIdentifierSuffix: String) -> some View {
+  func acceptedCardTypesPicker(
+    title: String,
+    selectedTypes: Binding<Set<CheckoutComponents.CardType>>,
+    cardTypes: [CheckoutComponents.CardType],
+    accessibilityIdentifierSuffix: String
+  ) -> some View {
     DisclosureGroup {
       ForEach(cardTypes, id: \.self) { type in
         Button(action: {

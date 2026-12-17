@@ -99,7 +99,9 @@ extension MainView {
   func hydrateLaunchConfig(deepLinkURL: URL?) async {
     let shouldAutoRender = await viewModel.hydrateLaunchConfig(deepLinkURL: deepLinkURL)
     // Only auto-render once, and never override a flow that is already shown.
-    guard shouldAutoRender, viewState != .component else { return }
+    guard shouldAutoRender, viewState != .component else {
+      return
+    }
     await renderComponent()
   }
 }

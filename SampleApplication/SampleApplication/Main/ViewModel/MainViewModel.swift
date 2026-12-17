@@ -142,7 +142,7 @@ final class MainViewModel: ObservableObject {
     selectedCVVLengths.map(\.rawValue).sorted()
   }
 
-  //Saved Card
+  // Saved Card
   @Published var isStoredCardExpanded: Bool = false
   @Published var storedCardDisplayMode: CheckoutComponents.StoredCardDisplayMode = .defaultCard
   @Published var showStoredCardPayButton: Bool = true
@@ -500,14 +500,18 @@ extension MainViewModel {
   }
   
   var phoneModel: CheckoutComponents.Phone? {
-    guard !userPhoneNumber.isEmpty else { return nil }
+    guard !userPhoneNumber.isEmpty else {
+      return nil
+    }
     return .init(countryCode: userCountryCode, number: userPhoneNumber)
   }
   
   /// Remember Me configuration shared by the card and standalone stored-card methods, so a
   /// standalone stored card prefills email/phone from the same source as the card component.
   var rememberMeConfiguration: CheckoutComponents.RememberMeConfiguration? {
-    guard passRememberMeConfiguration else { return nil }
+    guard passRememberMeConfiguration else {
+      return nil
+    }
     let data = CheckoutComponents.RememberMeConfiguration.Data(
       email: userEmail.isEmpty ? nil : userEmail,
       phone: phoneModel
@@ -588,20 +592,24 @@ extension MainViewModel {
     CheckoutComponents.Locale.allCases.map(\.rawValue)
   }
   
-  func getTranslation() -> [String: [CheckoutComponents.TranslationKey : String]] {
-    guard selectedLocale == .customised else { return [:] }
+  func getTranslation() -> [String: [CheckoutComponents.TranslationKey: String]] {
+    guard selectedLocale == .customised else {
+      return [:]
+    }
     
-    return [selectedLocale.displayName: [
-      .card: "😂",
-      .cardHolderName: "🤷🏻‍♂️",
-      .cardNumber: "🔢",
-      .storedCardRemove: "🗑️ Delete card",
-      .storedCardRemoveConfirmTitle: "🗑️ Delete card %@?",
-      .storedCardRemoveConfirmDescription: "⌨️ Re-enter your card to pay",
-      .storedCardRemoveKeep: "✋ Keep card",
-      .storedCardRemoveDeleting: "⏳ Deleting…",
-      .storedCardRemoveError: "💥 Couldn’t remove this card"
-    ]]
+    return [
+      selectedLocale.displayName: [
+        .card: "😂",
+        .cardHolderName: "🤷🏻‍♂️",
+        .cardNumber: "🔢",
+        .storedCardRemove: "🗑️ Delete card",
+        .storedCardRemoveConfirmTitle: "🗑️ Delete card %@?",
+        .storedCardRemoveConfirmDescription: "⌨️ Re-enter your card to pay",
+        .storedCardRemoveKeep: "✋ Keep card",
+        .storedCardRemoveDeleting: "⏳ Deleting…",
+        .storedCardRemoveError: "💥 Couldn’t remove this card"
+      ]
+    ]
   }
 }
 
@@ -633,7 +641,9 @@ extension MainViewModel {
       case .failure(let failure):
         print(failure)
         
-        if case .componentInvalid = failure.errorCode { return }
+        if case .componentInvalid = failure.errorCode {
+          return
+        }
         cvvTokenizationResult = .failure(failure.errorCode.description)
       case .none:
         break
@@ -670,7 +680,9 @@ extension MainViewModel {
   // Calling .update(with:) function just updates the UI,
   // for updating the payment session you have to provide handleSubmit callback.
   func updatePaymentAmount() {
-    guard let amount = Int(updatedAmount) else { return }
+    guard let amount = Int(updatedAmount) else {
+      return
+    }
     
     do {
       let updateDetails = CheckoutComponents.UpdateDetails(amount: amount)
@@ -708,7 +720,6 @@ extension MainViewModel {
 
     return Phone(countryCode: countryCode, number: number)
   }
-
 }
 
 #if !INTERNAL_SAMPLE_APP

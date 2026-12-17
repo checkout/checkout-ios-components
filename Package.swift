@@ -1,12 +1,12 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
-let releaseVersion = "3.2.0"
+let releaseVersion = "3.3.0"
 let githubRepo = "checkout/checkout-ios-components"
 
-let sdkChecksum = "c904e7176a886bb65241881ab6b9c9bdacdbb0bdf6f99def915f6802552a7c3e"
-let paymentMethodsChecksum = "3a42af3cee89072583f33b8fa786c6eec8abc734dfae708d952f1297928781db"
-let klarnaChecksum = "1c586ca861ccee8af571694de2cf2562ba56e3289ecf43079628d9aa43f992c7"
+let sdkChecksum = "41ba85a12693ee9ed79902514a41b000794d87b8d6a6d2bf8b61a7b34dd4e907"
+let paymentMethodsChecksum = "169c3a6ac27eeb0a6a707778dd6065660c35bdf6f8bd628cac6fee0f969e4b36"
+let klarnaChecksum = "0e9e66b39c917a888f2d9d6f7dcae638418080f456dd403e3055da44fb1ea8ae"
 
 let sdkURL = "https://github.com/\(githubRepo)/releases/download/\(releaseVersion)/CheckoutComponentsSDK.xcframework.zip"
 let paymentMethodsURL = "https://github.com/\(githubRepo)/releases/download/\(releaseVersion)/CheckoutPaymentMethods.xcframework.zip"
@@ -39,7 +39,10 @@ let package = Package(
     ),
     .package(
       url: "https://github.com/klarna/klarna-mobile-sdk-spm",
-      from: "2.13.0"
+      // CheckoutKlarnaSDK is a prebuilt binary that links Klarna's Swift symbols, so it only
+      // loads with the Klarna version it was built against. Keep this equal to the version
+      // pinned in CheckoutKlarnaSDK/Package.swift, and bump both together.
+      exact: "2.18.0"
     )
   ],
   targets: [

@@ -29,7 +29,8 @@ extension MainViewModel {
       },
 
       onChange: { [weak self] paymentMethod in
-        debugPrint("onChange: Payment method: \(paymentMethod.name), isValid: \(paymentMethod.isValid), isPayButtonRequired: \(paymentMethod.isPayButtonRequired)")
+        debugPrint("onChange: Payment method: \(paymentMethod.name), isValid: \(paymentMethod.isValid), " +
+                   "isPayButtonRequired: \(paymentMethod.isPayButtonRequired)")
         self?.logCallback(
           "[CONFIG] onChange: \(paymentMethod.name), isValid: \(paymentMethod.isValid), isPayButtonRequired: \(paymentMethod.isPayButtonRequired)"
         )
@@ -113,7 +114,9 @@ extension MainViewModel {
     let rejectToken = rejectTokenOnTokenized
 
     return { [weak self] tokenizationResult in
-      guard let self else { return .rejected(message: nil) }
+      guard let self else {
+        return .rejected(message: nil)
+      }
       
       debugPrint("onTokenized: Token: \(tokenizationResult)")
       // Quoted so an empty name is distinguishable from a missing one in the
@@ -132,10 +135,14 @@ extension MainViewModel {
   }
   
   func handleSubmit() -> (@Sendable (CheckoutComponents.SessionData) async -> CheckoutComponents.APICallResult)? {
-    guard handleSubmitManually else { return nil }
+    guard handleSubmitManually else {
+      return nil
+    }
     
     return { [weak self] submitData in
-      guard let self else { return .failure }
+      guard let self else {
+        return .failure
+      }
       
       self.logCallback("[CONFIG] handleSubmit")
 
@@ -150,7 +157,9 @@ extension MainViewModel {
   
   func onSuccess() -> (@Sendable (CheckoutComponents.Describable, CheckoutComponents.PaymentID) -> Void)? {
     { [weak self] paymentMethod, paymentID in
-      guard let self else { return }
+      guard let self else {
+        return
+      }
       
       self.logCallback("[CONFIG] onSuccess \(paymentMethod.name): \(paymentID)")
       Task { @MainActor in
@@ -164,7 +173,9 @@ extension MainViewModel {
   
   func onError() -> (@Sendable (CheckoutComponents.Error) -> Void)? {
     { [weak self] error in
-      guard let self else { return }
+      guard let self else {
+        return
+      }
       
       self.logCallback("[CONFIG] onError: \(error.errorCode)")
       Task { @MainActor in

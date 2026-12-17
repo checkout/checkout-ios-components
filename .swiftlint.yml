@@ -3,7 +3,9 @@ included:
     - "SampleApplication"
 
 excluded:
-     
+    - "SampleApplication/Package.swift"
+    - "SampleApplication/Release-SPM-File/Package.swift"
+
 opt_in_rules:
     - accessibility_label_for_image
     - accessibility_trait_for_button
@@ -87,7 +89,6 @@ opt_in_rules:
     - override_in_extension
     - pattern_matching_keywords
     - period_spacing
-    - prefer_self_in_static_references
     - prefer_self_type_over_type_of_self
     - prefer_zero_over_explicit_init
     - private_action
