@@ -86,6 +86,7 @@ enum AccessibilityIdentifier {
     case paymentSessionUserEmailTextField = "ps_user_email_textfield"
     case paymentSessionUserCountryCodeTextField = "ps_user_country_code_textfield"
     case paymentSessionUserPhoneNumberTextField = "ps_user_phone_number_textfield"
+    case paymentSessionThreeDSToggle = "ps_three_ds_toggle"
 
     // RemeberMe
     case rememberMeConfigurationsExpandable = "remember_me_configurations"

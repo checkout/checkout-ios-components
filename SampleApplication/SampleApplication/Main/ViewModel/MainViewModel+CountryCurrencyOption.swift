@@ -3,24 +3,25 @@
 import Foundation
 
 enum CountryOption: String, CaseIterable, Hashable {
-  case gb = "GB"
-  case ae = "AE"
-  case sa = "SA"
-  case nl = "NL"
-  case kw = "KW"
-  case at = "AT"
-  case fr = "FR"
-  case bh = "BH"
-  case no = "NO"
-  case se = "SE"
-  case dk = "DK"
-  case fi = "FI"
-  case pt = "PT"
-  case pl = "PL"
-  case qa = "QA"
-  case us = "US"
-  case ch = "CH"
-  case au = "AU"
+  case unitedKingdom = "GB"
+  case unitedArabEmirates = "AE"
+  case saudiArabia = "SA"
+  case netherlands = "NL"
+  case kuwait = "KW"
+  case austria = "AT"
+  case france = "FR"
+  case bahrain = "BH"
+  case norway = "NO"
+  case sweden = "SE"
+  case denmark = "DK"
+  case finland = "FI"
+  case portugal = "PT"
+  case poland = "PL"
+  case qatar = "QA"
+  case unitedStatesOfAmerica = "US"
+  case switzerland = "CH"
+  case australia = "AU"
+  case oman = "OM"
 
   var displayName: String { rawValue }
 
@@ -44,6 +45,7 @@ enum CurrencyOption: String, CaseIterable, Hashable {
   case usd = "USD"
   case chf = "CHF"
   case aud = "AUD"
+  case omr = "OMR"
 
   var displayName: String { rawValue }
 

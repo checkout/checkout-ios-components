@@ -16,7 +16,7 @@ extension CardScheme {
     .chinaUnionPay, .dinersClub,
     .discover, .eftpos, .jcb,
     .mada, .jaywan, .mastercard,
-    .visa, .maestro
+    .omanNet, .visa, .maestro
   ]
 }
 

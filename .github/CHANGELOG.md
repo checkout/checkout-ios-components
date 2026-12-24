@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 
 #### 2.x Releases
 
+## [3.4.0](https://github.com/checkout/checkout-ios-components/releases/tag/3.4.0)
+
+Released on 24.12.2026
+
+Updates:
+
+- **What's new**
+   - [ADDED] Support of OmanNet card scheme
+
+##
+
 ## [3.3.0](https://github.com/checkout/checkout-ios-components/releases/tag/3.3.0)
 
 Released on 17.12.2026
