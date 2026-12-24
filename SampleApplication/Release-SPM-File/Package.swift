@@ -1,10 +1,10 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
-let releaseVersion = "3.3.0"
+let releaseVersion = "3.4.0"
 let githubRepo = "cko-mobile/checkout-ios-components"
 
-let sdkChecksum = "41ba85a12693ee9ed79902514a41b000794d87b8d6a6d2bf8b61a7b34dd4e907"
+let sdkChecksum = "0b425355558576e6da6a2fe7efdc122f53010001c81381679d45f3c539bd4ba1"
 
 let sdkURL = "https://github.com/\(githubRepo)/releases/download/\(releaseVersion)/CheckoutComponentsSDK.xcframework.zip"
 

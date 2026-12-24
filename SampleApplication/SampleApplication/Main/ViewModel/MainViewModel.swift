@@ -92,9 +92,11 @@ final class MainViewModel: ObservableObject {
   @Published var selectedPaymentMethodTypes: Set<PaymentMethodType> = []
   @Published var selectedLocale: LocaleOption = .locale(.en_GB)
   @Published var paymentSessionSelectedLocale: LocaleOption = .locale(.en_GB)
-  @Published var selectedCountry: CountryOption = .gb
+  @Published var selectedCountry: CountryOption = .unitedKingdom
   @Published var selectedCurrency: CurrencyOption = .gbp
   @Published var amount: Int = 10500
+  /// Sent as the session's `3ds.enabled` and `3ds.attempt_n3d`. Some sandbox merchants (OmanNet, eftpos) need it off.
+  @Published var isThreeDSEnabled: Bool = true
   @Published var selectedEnvironment: CheckoutComponents.Environment = .sandbox
   @Published var baseURLPrefix: String = ""
   #if INTERNAL_SAMPLE_APP
@@ -351,7 +353,7 @@ extension MainViewModel {
       paymentType: nil,
       successURL: Constants.successURL,
       failureURL: Constants.failureURL,
-      threeDS: .init(enabled: true, attemptN3D: true),
+      threeDS: paymentSessionThreeDS,
       processingChannelID: resolvedProcessingChannelID,
       paymentMethodConfiguration: PaymentMethodConfiguration(card: CardConfiguration(storePaymentDetails: storePaymentDetails.requestValue),
                                                              storedCard: storedCardConfiguration,
@@ -586,6 +588,12 @@ extension MainViewModel {
     isDefaultAppearance = true
     updatedAmount = ""
     amount = 10500
+    isThreeDSEnabled = true
+  }
+
+  /// The `3ds` object of the session request, from the 3DS toggle.
+  var paymentSessionThreeDS: ThreeDS {
+    ThreeDS(enabled: isThreeDSEnabled, attemptN3D: isThreeDSEnabled)
   }
   
   func getLocales() -> [String] {

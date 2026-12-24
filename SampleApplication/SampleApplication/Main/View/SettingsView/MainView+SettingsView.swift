@@ -438,6 +438,7 @@ extension MainView {
         paymentSessionUserEmail
         paymentSessionCountryCodeView
         paymentSessionPhoneNumberView
+        paymentSessionThreeDSView
       }
       .padding(.leading, 16)
       .transition(.opacity.combined(with: .slide))
@@ -516,6 +517,11 @@ extension MainView {
         )
         .keyboardType(.phonePad)
     }
+  }
+
+  var paymentSessionThreeDSView: some View {
+    Toggle("3DS", isOn: $viewModel.isThreeDSEnabled)
+      .accessibilityIdentifier(AccessibilityIdentifier.SettingsView.paymentSessionThreeDSToggle.rawValue)
   }
 
   var paymentSessionPhoneNumberView: some View {
